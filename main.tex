@@ -1,0 +1,263 @@
+\documentclass[12pt]{article}
+
+% Page setup
+\usepackage[a4paper, margin=1in]{geometry}
+
+% Math packages
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{mathtools}   % extension of amsmath (good)
+\usepackage{bm}          % bold math symbols
+\usepackage{graphicx}
+
+% Spacing
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Theorem environments
+\usepackage{amsthm}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\X}{\bm{X}}
+\newcommand{\x}{\bm{x}}
+\newcommand{\w}{\bm{w}}
+\newcommand{\muvec}{\bm{\mu}}
+\newcommand{\SigmaMat}{\bm{\Sigma}}
+
+% Optional: better equation numbering
+\numberwithin{equation}{section}
+
+\begin{document}
+\begin{center}
+    {\LARGE \textbf{Principal Component Analysis}}\\[4pt]
+    {\large Mathematical Derivation}\\
+    {\small Notes by Muskaan Saxena}
+\end{center}
+\vspace{10pt}
+
+% =========================
+\section*{Problem Formulation}
+Consider a vector $\x$ belonging to a vector space $\R^n$ having values $x_1, x_2, x_3...x_n$ corresponding to each feature.
+\\
+\[
+\x =
+\begin{bmatrix}
+x_1 \\
+x_2\\
+x_3\\
+.\\
+.\\
+x_n
+\end{bmatrix}
+\]
+
+where $n$ = number of features/dimensions \\ and each $x_i$ represents the value of the $i$-th feature.
+\\
+
+\textbf{Objective:} \\ 
+Reduce the dimensions and transform $\x \in \R^n$ to $\mathbf{\tilde{\x}} \in \R^m$ where $m < n$ while retaining maximum information.
+
+\section*{Step 1}
+We subtract the mean from each data point so that data is zero-centered, ensuring that origin sits at the data's centroid.
+\[
+\x \leftarrow \x - \mu
+\]
+where {$\mu = \dfrac{1}{N} \sum_{i =1}^{N} \x^{(i)}$ \\
+
+\textbf{Assumption:} \\
+For the rest of the derivation, we assume that this has been applied. $mean (\mu) = 0$.
+
+% =========================
+\section*{Step 2}
+We seek a unit vector $\mathbf{U}$ (a direction) to project onto. From linear algebra, orthogonal projection is given as: 
+\[
+\mathbf{p} = \mathbf{U}^T \x
+\]
+
+This comes from inner product \& orthogonal projection: \\
+
+\textbf{Inner Product:} The inner product of two vectors $\mathbf{u}, \mathbf{v}$ of $n$ x $1$ $\in \mathbb{R}^n$ is defined as $\mathbf{u} \textbf{.} \mathbf{v} = \mathbf{u}^T \mathbf{v}$ where $\mathbf{u}^T$ is of $1$ x $n$.\\
+
+\[
+\mathbf{u} =
+\begin{bmatrix}
+u_1 \\
+u_2 \\
+u_3 \\
+\vdots \\
+u_n
+\end{bmatrix}
+\quad
+\mathbf{v} =
+\begin{bmatrix}
+v_1 \\
+v_2 \\
+v_3 \\
+\vdots \\
+v_n
+\end{bmatrix}
+\]
+
+$\mathbf{u}^T \mathbf{v} = [u_1 \ u_2 \ u_3 \ ... \ u_n]\begin{bmatrix}
+    v_1 \\
+    v_2 \\
+    v_3 \\
+    . \\
+    . \\
+    v_n
+\end{bmatrix} = u_1 \ v_1 + u_2 \ v_2 + u_3 \ v_3 + ... u_n v_n$ \\
+
+\textbf{Orthogonal Projection:} \\
+We want to write vector $\mathbf{y}$ as $ \mathbf{y} = \mathbf{\hat{y}} + \mathbf{z}$.
+
+From the figure, we can say that the vector $\mathbf{\hat{y}}$ is a scalar multiple of $\mathbf{u}$. 
+$\mathbf{\hat{y}} = \alpha \mathbf{u}$.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Orthogonal Projection.png}
+    \caption{Orthogonal Projection}
+    \label{fig:visual}
+\end{figure}
+
+
+$\mathbf{z}$ is orthogonal to $\mathbf{u}$ only and only if $\mathbf{z} \textbf{.} \mathbf{u} = 0$.
+
+\[
+\mathbf{(y - \alpha u) . u} = 0
+\]
+\[
+\mathbf{y.u - (\alpha u).u} = 0
+\]
+\[
+\mathbf{y.u - \alpha (u.u)}= 0
+\] \\
+From here, we can say that \\
+\[ 
+\alpha = \dfrac{\mathbf{y.u}} {\mathbf{u.u}}. \]
+So, the projection becomes:
+\[
+\mathbf{\hat{y}} = \dfrac{\mathbf{y.u}}{\mathbf{u.u}}\mathbf{u}\] 
+\quad $\because \mathbf{\hat{y}} = \alpha\mathbf{u}$. \\
+
+\textbf{Note:} $\mathbf{u}$ and $\mathbf{v}$ are generic example vectors for explanation and not related to our PCA problem. \\
+For PCA, $\mathbf{U}$ is unit vector (constraint). So, $\alpha = \mathbf{y.U}$
+% =========================
+\section*{Step 3}
+
+\textbf{Optimization Problem:} \\
+In order to retain as much information as possible, we want to maximize the variance of the projection of the data points on the vector $\mathbf{U}$.
+
+\[
+max (var\ \mathbf{U}^T \x)
+\]
+% ------------------------------------------------------
+\[
+max \ \dfrac{1}{N} \sum_{i=1}^{N}(\mathbf{U}^T (\x_i -\mu))^2
+\]
+%-------------------------------------------------------
+\[
+max \ \dfrac{1}{N} \sum_{i=1}^{N}(\mathbf{U}^T (\x_i -\mu) (\x_i - \mu)^T \mathbf{U})
+\]
+%-------------------------------------------------------
+\[
+max \ \mathbf{U}^T \sum_{i=1}^N \dfrac{(\x_i - \mu)(\x_i - \mu)^T}{N} \mathbf{U}
+\]
+%-------------------------------------------------------
+\[
+max \ \mathbf{U}^T \mathbf{S} \ \mathbf{U}
+\]
+Where $\mathbf{S} =$ Covariance Matrix.
+
+% =========================
+\section*{Step 4}
+We are going to use \textbf{Lagrange Multipliers} to solve $max \ \mathbf{U}^T \ \mathbf{S} \ \mathbf{U}$. \\
+
+\textbf{Lagrange Multipliers:} \\
+It is an optimizer that is used to find the maximum or minimum of a function given a constraint.
+
+In mathematical terms, the maximum or minimum of a function $f(x,y)$ subject to a constraint $g(x,y) = k$ must occur where $\nabla f$ is parallel to $\nabla g$ i.e. \\
+\[
+\nabla f = \lambda \nabla g
+\]
+the gradient vector of $f(x,y)$ is a scalar multiple of the gradient vector of $g(x,y)$.
+
+\[ grad \ \ or \ \ \nabla = \dfrac{\partial}{\partial x} \ \hat{i}+ \dfrac{\partial}{\partial y} \ \hat{j} + \dfrac{\partial}{\partial z} \ \hat{k} \]
+
+It is essentially a vector. The nabla operator takes a scalar field and turns it into a vector.
+
+The gradient vector is a vector that points in the direction of the steepest increase of a scalar function and whose magnitude represents the rate or that increase. It points in the direction of the maximum rate of change.  \\
+
+We optimize $max \ \mathbf{U}^T \ \mathbf{S} \ \mathbf{U}$ subject to constraint  $\mathbf{U}^T \mathbf{U} = 1$ for two reasons:
+\begin{itemize}
+    \item Without it, $\mathbf{U}$ can be scaled arbitrarily large, sending $\mathbf{U}^T \mathbf{SU} \xrightarrow{} \infty$. Then, the problem won't have a finite solution.
+    \item We only care about the direction of the projection, not the magnitude of $\mathbf{U}$.
+\end{itemize}
+
+\[
+L(\mathbf{U}, \lambda) = \mathbf{U}^T \ \mathbf{S} \ \mathbf{U} - \lambda(\mathbf{U}^T \mathbf{U} - 1)
+\]
+
+\[
+\dfrac{\partial L}{\partial \mathbf{U}} = 2 \mathbf{S} \mathbf{U} - 2\lambda\mathbf{U} = 0
+\]
+
+\begin{minipage}{\textwidth}
+\[
+\mathbf{S U} = \mathbf{\lambda U}
+\]
+This is the \textbf{eigenvalue equation}.
+\end{minipage}
+
+% =========================
+\section*{Step 5}
+\[
+max \ \mathbf{U}^T \mathbf{S} \ \mathbf{U} = \mathbf{U}^T \ \lambda \ \mathbf{U}
+\]
+
+\[
+max \ \mathbf{U}^T \ \mathbf{S} \ \mathbf{U} = \lambda (\mathbf{U}^T \mathbf{U}) = \lambda
+\]
+
+Since $\mathbf{S}$ is a real symmetric matrix, by the Spectral Theorem, all of its eigenvectors are guaranteed to be mutually orthogonal. \\
+
+\textbf{The Spectral Theorem:} \\
+For any real symmetric matrix, it is guaranteed that:
+\begin{itemize}
+    \item All eigenvalues are real numbers.
+    \item All eigenvectors are mutually orthogonal.
+    \item $\mathbf{S}$ can be decomposed as:
+    \[
+    \mathbf{S} = \mathbf{U} \mathbf{\Lambda} \mathbf{U}^T
+    \]
+    Where $\mathbf{U}$ is the matrix of eigenvectors and $\Lambda$ is the diagonal matrix of eigenvalues.
+    \[
+\Lambda =
+\begin{bmatrix}
+\lambda_1 & 0 & \cdots & 0 \\
+0 & \lambda_2 & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & \lambda_n
+\end{bmatrix}
+\]
+\end{itemize}
+
+So, maximum variance equals the largest eigenvalue. This is the 1st Principal Component  $\mathbf{U_1}$ corresponding to $\lambda_1$. The 2nd Principal Component is $\mathbf{U_2}$, corresponding to the second largest $\lambda_2$, orthogonal to the eigenvector $\mathbf{U_1}$ and subsequent principal components are the other eigenvectors sorted by eigenvalue.
+
+% =========================
+\section*{Step 6}
+Collect the top-m eigenvectors:
+$\mathbf{U_m} = [\mathbf{U_1 \ U_2 \ U_3}...\mathbf{U_m}] \leftarrow \mathbf{n} \ X \ \mathbf{m} \ \ matrix$
+
+So, the projection becomes:
+\[
+\tilde{\x} = \mathbf{U_m}^T \x \in \R^m
+\]
+\end{document}
